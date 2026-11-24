@@ -21,10 +21,10 @@ export const site = {
   nav: [
     { label: "Home", href: "/", section: "top" },
     { label: "Shop", href: "/shop", section: "shop" },
-    { label: "Collections", href: "/#collections", section: "collections" },
-    { label: "Workshops", href: "/#workshops", section: "workshops" },
-    { label: "Our Story", href: "/#story", section: "story" },
-    { label: "Contact", href: "#contact", section: "contact" },
+    { label: "Collections", href: "/collections", section: "collections" },
+    { label: "Workshops", href: "/workshops", section: "workshops" },
+    { label: "Our Story", href: "/about", section: "story" },
+    { label: "Contact", href: "/contact", section: "contact" },
   ],
 
   /**

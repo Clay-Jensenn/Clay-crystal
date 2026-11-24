@@ -45,7 +45,7 @@ export default function CollectionSection() {
             return (
               <MotionLink
                 key={c.id}
-                href={`/shop?category=${c.id}`}
+                href={c.href}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -10% 0px" }}

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import Logo from "./Logo";
 import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
 import { useBagCount, useShop } from "@/components/providers/ShopProvider";
 import { site } from "@/data/site";
+import { useWishlist } from "@/lib/wishlist-store";
 import { cn } from "@/lib/utils";
 
 function useScrolled(threshold = 24) {
@@ -72,9 +73,12 @@ export default function Header() {
   const onHome = pathname === "/";
   const scrollActive = useActiveSection(sectionIds, onHome);
   // Off the homepage, highlight the item whose route matches (e.g. /shop).
+  // Product, bag and checkout pages belong to the shop.
+  const routePath = /^\/(products|cart|checkout|wishlist)(\/|$)/.test(pathname) ? "/shop" : pathname;
   const activeHref = onHome
     ? site.nav.find((n) => n.section === scrollActive)?.href
-    : site.nav.find((n) => n.href !== "/" && !n.href.includes("#") && pathname.startsWith(n.href))?.href;
+    : site.nav.find((n) => n.href !== "/" && routePath.startsWith(n.href))?.href;
+  const savedCount = useWishlist().length;
   const [menuOpen, setMenuOpen] = useState(false);
   const { openBag, openSearch } = useShop();
   const count = useBagCount();
@@ -130,6 +134,14 @@ export default function Header() {
             >
               <Search className="size-[1.2rem]" aria-hidden />
             </button>
+            <Link
+              href="/wishlist"
+              className="relative hidden size-11 place-items-center rounded-full text-brown transition hover:bg-blush/50 min-[400px]:grid"
+              aria-label={`Saved pieces, ${savedCount} ${savedCount === 1 ? "item" : "items"}`}
+            >
+              <Heart className="size-[1.2rem]" aria-hidden />
+              {savedCount > 0 && <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-terracotta ring-2 ring-cream" aria-hidden />}
+            </Link>
             <button
               type="button"
               onClick={openBag}
@@ -191,6 +203,19 @@ export default function Header() {
               ))}
             </ul>
           </nav>
+          <ul className="mt-8 flex flex-wrap gap-2 text-sm font-semibold text-brown">
+            {[
+              { href: "/wishlist", label: `Saved (${savedCount})` },
+              { href: "/cart", label: `Bag (${count})` },
+              { href: "/faq", label: "FAQ" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} onClick={() => setMenuOpen(false)} className="inline-flex rounded-full border border-brown/20 px-4 py-2 transition hover:border-brown">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <div className="mt-auto pt-10">
             <Sunburst className="size-8 text-peach" />
             <p className="mt-4 font-serif text-xl text-brown italic">Little pieces of art, made with love.</p>

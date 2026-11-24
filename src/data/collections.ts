@@ -71,3 +71,19 @@ export const categoryLabel: Record<CategoryId, string> = {
   accessories: "Accessories",
   kits: "DIY Kits",
 };
+
+export const getCollection = (id: string) => collections.find((c) => c.id === id);
+
+/** Longer introductions for the collection pages, written from the brand's own captions. */
+export const collectionIntro: Record<CategoryId, string> = {
+  trays:
+    "Concrete trays and trinket dishes, cast by hand, painted in soft marbling or deep colour and finished with gilded edges. Little resting places for rings, keys and the small things you love.",
+  candles:
+    "Hand-poured candles that look good enough to sip, plus concrete candle holders painted and tied with golden bows.",
+  clocks:
+    "Not just a clock, a timeless piece of art. Ivory marbling, gold numerals and calligraphy panels, made to order.",
+  accessories:
+    "Hand-crocheted ruffle scrunchies in limited pieces. Pick the colour combination you like.",
+  kits:
+    "Paint-your-own gift boxes with unpainted concrete pieces, mini paint pots and a ribbon on top. A creative gift for any age.",
+};

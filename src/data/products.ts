@@ -228,3 +228,19 @@ export const products: Product[] = [
 ];
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
+export const getProductBySlug = (slug: string) => products.find((p) => p.slug === slug);
+export const productHref = (p: { slug: string }) => `/products/${p.slug}`;
+
+/** Same category first, then pieces sharing a colour or material. */
+export function relatedProducts(product: (typeof products)[number], limit = 4) {
+  const score = (p: (typeof products)[number]) =>
+    (p.category === product.category ? 3 : 0) +
+    p.colors.filter((c) => product.colors.includes(c)).length +
+    (p.material && p.material === product.material ? 1 : 0);
+  return products
+    .filter((p) => p.id !== product.id)
+    .map((p) => ({ p, s: score(p) }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit)
+    .map(({ p }) => p);
+}

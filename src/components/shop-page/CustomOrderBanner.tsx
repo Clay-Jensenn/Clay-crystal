@@ -35,7 +35,7 @@ export default function CustomOrderBanner() {
             <a href={site.instagram.dm} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream px-7 font-semibold text-brown transition hover:bg-white">
               <InstagramIcon className="size-4" /> Start a custom order
             </a>
-            <Link href="/#workshops" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-cream/30 px-7 font-semibold text-cream transition hover:border-cream">
+            <Link href="/workshops" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-cream/30 px-7 font-semibold text-cream transition hover:border-cream">
               Or paint your own at a workshop <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
           </div>

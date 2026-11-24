@@ -1,4 +1,4 @@
-# Clay & Crystal: Homepage
+# Clay & Crystal: E-commerce Website
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Lucide.
 
@@ -26,7 +26,26 @@ src/
 public/images/         brand/, products/, workshops/, gallery/
 ```
 
-Content lives in `src/data/*`, so future Collection and Product pages can reuse it.
+Content lives in `src/data/*` (products, collections, workshops, gallery, FAQ).
+
+## Pages
+
+| Route | What it is |
+|---|---|
+| `/` | Homepage |
+| `/shop` | Catalogue with filters, search, sort (state in the URL) |
+| `/collections`, `/collections/[id]` | Collection index and one page per collection |
+| `/products/[slug]` | Product page: gallery with zoom, quantity, save, related pieces, sticky add bar |
+| `/cart` | Full bag page with save-for-later |
+| `/checkout` | Order-request form (validated). Builds a message the customer sends on Instagram DM. No payment is taken. |
+| `/wishlist` | Saved pieces (localStorage) |
+| `/workshops` | Workshop details, dates, pricing, FAQ |
+| `/about`, `/contact`, `/faq` | Brand story, contact options + message form, FAQ (with FAQPage JSON-LD) |
+| `/shipping-returns`, `/privacy`, `/terms` | Policy pages, marked as drafts for the brand to confirm |
+| 404, `sitemap.xml`, `robots.txt` | Branded not-found page and SEO files |
+
+There is no backend: bag and saved pieces live in localStorage, and checkout/contact forms prepare a
+message for Instagram DM. Swap those for real APIs when the brand has a payment provider and inbox.
 
 ### Shop page (`/shop`)
 
@@ -59,5 +78,6 @@ The logo is the official file supplied by the client, used unaltered.
 - **Contact**: email and WhatsApp are empty in `site.ts` and show as "coming soon".
 - **Handle mismatch**: one Instagram caption tells people to DM `@clayandcrystal`. The real handle is `@clayand_crystal`.
 - **Newsletter**: frontend only. Connect an email provider in `Newsletter.tsx`.
-- **Checkout**: disabled. Orders are taken by Instagram DM.
+- **Checkout**: creates an order request sent over Instagram DM. Add a payment provider when ready.
+- **Policies**: shipping, privacy and terms pages are drafts. Have the brand confirm them.
 - Set `NEXT_PUBLIC_SITE_URL` for correct Open Graph URLs.

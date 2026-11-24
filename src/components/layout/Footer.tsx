@@ -44,7 +44,7 @@ export default function Footer() {
             <ul className="mt-5 space-y-3">
               {collections.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/shop?category=${c.id}`} className="transition hover:text-peach">{c.name}</Link>
+                  <Link href={c.href} className="transition hover:text-peach">{c.name}</Link>
                 </li>
               ))}
             </ul>
@@ -53,10 +53,16 @@ export default function Footer() {
           <nav aria-label="Explore">
             <p className="eyebrow text-peach!">Explore</p>
             <ul className="mt-5 space-y-3">
-              <li><Link href="/shop" className="transition hover:text-peach">Shop all</Link></li>
-              <li><Link href="/#workshops" className="transition hover:text-peach">Workshops</Link></li>
-              <li><Link href="/#story" className="transition hover:text-peach">Our Story</Link></li>
-              <li><Link href="/#gallery" className="transition hover:text-peach">Gallery</Link></li>
+              {[
+                { href: "/shop", label: "Shop all" },
+                { href: "/workshops", label: "Workshops" },
+                { href: "/about", label: "Our Story" },
+                { href: "/contact", label: "Contact" },
+                { href: "/faq", label: "FAQ" },
+                { href: "/wishlist", label: "Saved pieces" },
+              ].map((l) => (
+                <li key={l.href}><Link href={l.href} className="transition hover:text-peach">{l.label}</Link></li>
+              ))}
             </ul>
           </nav>
 
@@ -87,7 +93,11 @@ export default function Footer() {
 
         <div className="mt-16 flex flex-col gap-3 border-t border-cream/10 pt-8 text-xs text-cream/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Clay &amp; Crystal. All rights reserved.</p>
-          <p>Handmade with creativity, made to bring joy to your space.</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li><Link href="/shipping-returns" className="transition hover:text-peach">Shipping &amp; Returns</Link></li>
+            <li><Link href="/privacy" className="transition hover:text-peach">Privacy</Link></li>
+            <li><Link href="/terms" className="transition hover:text-peach">Terms</Link></li>
+          </ul>
         </div>
       </div>
     </footer>

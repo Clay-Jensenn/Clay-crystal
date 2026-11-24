@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, Minus, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus, X } from "lucide-react";
 import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon } from "@/components/ui/icons";
 import { useShop } from "@/components/providers/ShopProvider";
 import { categoryLabel } from "@/data/collections";
 import { site } from "@/data/site";
+import { productHref } from "@/data/products";
 import { formatPrice } from "@/lib/utils";
 
 export default function ProductQuickView() {
@@ -99,6 +101,14 @@ export default function ProductQuickView() {
             >
               <InstagramIcon className="size-4" /> Ask about colours & customisation
             </a>
+
+            <Link
+              href={productHref(product)}
+              onClick={closeQuickView}
+              className="group mt-5 inline-flex items-center gap-2 self-start text-sm font-semibold text-brown underline-offset-[6px] hover:underline"
+            >
+              View full details <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
 
             {product.isDemoListing && (
               <p className="mt-6 rounded-2xl bg-beige/70 p-4 text-xs leading-relaxed text-ink-soft">

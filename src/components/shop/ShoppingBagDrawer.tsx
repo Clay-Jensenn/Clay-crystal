@@ -9,7 +9,6 @@ import { InstagramIcon } from "@/components/ui/icons";
 import { useShop } from "@/components/providers/ShopProvider";
 import { cart, useCartLines } from "@/lib/cart-store";
 import { getProduct } from "@/data/products";
-import { site } from "@/data/site";
 import { formatPrice } from "@/lib/utils";
 
 export default function ShoppingBagDrawer() {
@@ -107,24 +106,22 @@ export default function ShoppingBagDrawer() {
                   + {onRequest} {onRequest === 1 ? "piece" : "pieces"} priced on request
                 </p>
               )}
-              <button
-                type="button"
-                disabled
-                className="mt-5 h-12 w-full cursor-not-allowed rounded-full bg-brown/50 font-semibold text-cream"
-                aria-describedby="checkout-note"
+              <Link
+                href="/checkout"
+                onClick={closeBag}
+                className="mt-5 flex h-12 w-full items-center justify-center rounded-full bg-brown font-semibold text-cream transition hover:bg-ink"
               >
-                Checkout coming soon
-              </button>
-              <a
-                href={site.instagram.dm}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-brown/30 font-semibold text-brown transition hover:bg-brown hover:text-cream"
+                Checkout
+              </Link>
+              <Link
+                href="/cart"
+                onClick={closeBag}
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-full border border-brown/30 font-semibold text-brown transition hover:bg-brown hover:text-cream"
               >
-                <InstagramIcon className="size-4" /> Order via Instagram DM
-              </a>
-              <p id="checkout-note" className="mt-3 text-center text-xs text-ink-soft">
-                Online checkout is on its way. For now, orders are taken over DM.
+                View full bag
+              </Link>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink-soft">
+                <InstagramIcon className="size-3.5" /> Orders are confirmed with you over Instagram DM.
               </p>
             </footer>
           </>

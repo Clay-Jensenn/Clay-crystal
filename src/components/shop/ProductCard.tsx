@@ -1,10 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Eye, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useShop } from "@/components/providers/ShopProvider";
 import { categoryLabel } from "@/data/collections";
+import { productHref } from "@/data/products";
+import WishlistButton from "./WishlistButton";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -20,12 +23,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       className="group flex flex-col"
     >
       <div className="relative overflow-hidden rounded-[1.35rem] bg-beige">
-        <button
-          type="button"
-          onClick={() => openQuickView(product.id)}
-          className="block aspect-[4/5] w-full cursor-zoom-in"
-          aria-label={`Quick view: ${product.name}`}
-        >
+        <Link href={productHref(product)} className="block aspect-[4/5] w-full" tabIndex={-1} aria-hidden>
           <Image
             src={product.image.src}
             alt={product.image.alt}
@@ -33,7 +31,9 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
             sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw"
             className="object-cover transition-transform duration-[1.1s] ease-soft group-hover:scale-[1.06]"
           />
-        </button>
+        </Link>
+
+        <WishlistButton productId={product.id} name={product.name} className="absolute top-3 right-3" />
 
         {product.badge && (
           <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[0.68rem] font-bold tracking-[0.14em] text-brown uppercase backdrop-blur">
@@ -65,9 +65,9 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         <div className="min-w-0">
           <p className="text-[0.7rem] font-bold tracking-[0.16em] text-terracotta uppercase">{categoryLabel[product.category]}</p>
           <h3 className="mt-1.5 font-serif text-lg leading-snug text-ink sm:text-xl">
-            <button type="button" onClick={() => openQuickView(product.id)} className="text-left hover:text-terracotta">
+            <Link href={productHref(product)} className="hover:text-terracotta">
               {product.name}
-            </button>
+            </Link>
           </h3>
           <p className={cn("mt-1 text-sm", product.price === null ? "text-ink-soft italic" : "font-semibold text-ink")}>
             {formatPrice(product.price)}
