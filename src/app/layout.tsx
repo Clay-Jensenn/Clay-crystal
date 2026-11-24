@@ -23,8 +23,20 @@ const manrope = Manrope({
 
 const title = `${site.name}: Handmade Concrete Decor, Candles & Workshops`;
 
+/**
+ * Absolute base URL for canonical and Open Graph links.
+ * NEXT_PUBLIC_SITE_URL wins (set it once a custom domain exists); on Vercel it falls back to
+ * the project's production domain, which Vercel provides automatically.
+ */
+function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "http://localhost:3000";
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: title, template: `%s · ${site.name}` },
   description: site.description,
   keywords: ["handmade decor", "concrete trays", "trinket trays", "candles", "concrete art workshop", "Hyderabad", "Pakistan", "Clay & Crystal"],
