@@ -4,18 +4,19 @@ import ShopBanner from "@/components/shop-page/ShopBanner";
 import ShopCatalog, { ShopCatalogFallback } from "@/components/shop-page/ShopCatalog";
 import CustomOrderBanner from "@/components/shop-page/CustomOrderBanner";
 import Newsletter from "@/components/home/Newsletter";
-import { products } from "@/data/products";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
 export const metadata: Metadata = {
   title: "Shop Handmade Decor",
   description:
     "Shop handmade concrete trinket trays, candles, statement clocks, crochet scrunchies and paint-your-own kits from Clay & Crystal. Customisation always yes.",
   alternates: { canonical: "/shop" },
-  openGraph: { title: `Shop · ${site.name}`, url: "/shop" },
+  openGraph: { title: "Shop · Clay & Crystal", url: "/shop" },
 };
 
-const jsonLd = {
+export default async function ShopPage() {
+  const { products, site } = await getStoreSnapshot();
+  const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: `Shop · ${site.name}`,
@@ -34,9 +35,8 @@ const jsonLd = {
       },
     })),
   },
-};
+  };
 
-export default function ShopPage() {
   return (
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

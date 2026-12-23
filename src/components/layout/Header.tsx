@@ -9,7 +9,7 @@ import Logo from "./Logo";
 import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
 import { useBagCount, useShop } from "@/components/providers/ShopProvider";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { useWishlist } from "@/lib/wishlist-store";
 import { cn } from "@/lib/utils";
 
@@ -65,12 +65,12 @@ function useActiveSection(ids: string[], enabled: boolean) {
   return active;
 }
 
-const sectionIds = site.nav.map((n) => n.section);
-
 export default function Header() {
+  const { site } = useStoreData();
   const scrolled = useScrolled();
   const pathname = usePathname();
   const onHome = pathname === "/";
+  const sectionIds = site.nav.map((item) => item.section);
   const scrollActive = useActiveSection(sectionIds, onHome);
   // Off the homepage, highlight the item whose route matches (e.g. /shop).
   // Product, bag and checkout pages belong to the shop.

@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
-import { ShopProvider } from "@/components/providers/ShopProvider";
-import AnnouncementBar from "@/components/layout/AnnouncementBar";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import AppShell from "@/components/providers/AppShell";
+import { StoreDataProvider } from "@/components/providers/StoreData";
 import { site } from "@/data/site";
 import { siteUrl } from "@/lib/site-url";
+import { getStoreSnapshot } from "@/services/storefront";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -45,19 +44,17 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const data = await getStoreSnapshot();
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable} antialiased`}>
       <body className="min-h-dvh overflow-x-clip">
         <a href="#main" className="sr-only z-[100] rounded-full bg-brown px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           Skip to content
         </a>
-        <ShopProvider>
-          <AnnouncementBar messages={site.announcements} />
-          <Header />
-          {children}
-          <Footer />
-        </ShopProvider>
+        <StoreDataProvider value={{ products: data.products, collections: data.collections, categoryLabel: data.categoryLabel, site: data.site, workshop: data.workshop }}>
+          <AppShell>{children}</AppShell>
+        </StoreDataProvider>
       </body>
     </html>
   );

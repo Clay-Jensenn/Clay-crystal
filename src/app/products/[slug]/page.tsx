@@ -10,19 +10,20 @@ import { InstagramIcon } from "@/components/ui/icons";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductPurchase from "@/components/product/ProductPurchase";
 import ProductCard from "@/components/shop/ProductCard";
-import { getProductBySlug, products, relatedProducts } from "@/data/products";
-import { categoryLabel, getCollection } from "@/data/collections";
+import { relatedProducts } from "@/data/products";
 import { colorOptions, materialLabel } from "@/lib/catalog";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 import { cn, formatPrice } from "@/lib/utils";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { products } = await getStoreSnapshot();
   return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const { products } = await getStoreSnapshot();
+  const product = products.find((item) => item.slug === slug);
   if (!product) return {};
   return {
     title: product.name,
@@ -65,12 +66,13 @@ function ProductSkeleton() {
 
 async function ProductContent({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const { products, collections, categoryLabel, site } = await getStoreSnapshot();
+  const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
 
-  const collection = getCollection(product.category);
+  const collection = collections.find((item) => item.id === product.category);
   const images = [product.image, ...(collection && collection.image.src !== product.image.src ? [collection.image] : [])];
-  const related = relatedProducts(product);
+  const related = relatedProducts(product, products);
   const swatches = colorOptions.filter((c) => product.colors.includes(c.id));
 
   const jsonLd = {

@@ -4,9 +4,10 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { InstagramIcon } from "@/components/ui/icons";
 import { gallery } from "@/data/gallery";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
-export default function InstagramGallery() {
+export default async function InstagramGallery() {
+  const { site } = await getStoreSnapshot();
   return (
     <section id="gallery" aria-labelledby="gallery-heading" className="bg-cream py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">

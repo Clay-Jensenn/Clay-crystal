@@ -2,9 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { BrushBlob, Sunburst } from "@/components/ui/icons";
-import { collections } from "@/data/collections";
+import { getStoreSnapshot } from "@/services/storefront";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { collections } = await getStoreSnapshot();
   return (
     <main id="main" className="grain relative overflow-hidden bg-blush/40">
       <BrushBlob className="pointer-events-none absolute -bottom-56 -left-40 size-[34rem] text-peach/30" />

@@ -8,15 +8,16 @@ import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon } from "@/components/ui/icons";
 import { useShop } from "@/components/providers/ShopProvider";
 import { cart, useCartLines } from "@/lib/cart-store";
-import { getProduct } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 import { formatPrice } from "@/lib/utils";
 
 export default function ShoppingBagDrawer() {
   const { bagOpen, closeBag } = useShop();
+  const { products } = useStoreData();
   const lines = useCartLines();
 
   const items = lines.flatMap((l) => {
-    const product = getProduct(l.productId);
+    const product = products.find((item) => item.id === l.productId);
     return product ? [{ ...l, product }] : [];
   });
   const count = items.reduce((n, i) => n + i.quantity, 0);

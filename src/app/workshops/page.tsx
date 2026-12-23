@@ -7,15 +7,16 @@ import Accordion from "@/components/ui/Accordion";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { InstagramIcon } from "@/components/ui/icons";
 import WorkshopSection from "@/components/home/WorkshopSection";
-import { concreteArtWorkshop as ws } from "@/data/workshops";
-import { faqGroups } from "@/data/faq";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
-export const metadata: Metadata = {
-  title: "Concrete Art Workshops",
-  description: `${ws.summary} ${ws.durationLabel}, all materials provided. In Hyderabad, Pakistan.`,
-  alternates: { canonical: "/workshops" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { workshop: ws } = await getStoreSnapshot();
+  return {
+    title: "Concrete Art Workshops",
+    description: `${ws.summary} ${ws.durationLabel}, all materials provided. In Hyderabad, Pakistan.`,
+    alternates: { canonical: "/workshops" },
+  };
+}
 
 const steps = [
   { icon: Package, title: "Pick your pieces", text: "Choose from ready-made concrete trays, coasters, candle holders, vases and keychains." },
@@ -30,7 +31,8 @@ const moments = [
   { src: "/images/workshops/paint-station.jpg", alt: "A painting station with palette, roses and thank-you cards" },
 ];
 
-export default function WorkshopsPage() {
+export default async function WorkshopsPage() {
+  const { workshop: ws, faqGroups, site } = await getStoreSnapshot();
   const faqs = faqGroups.find((g) => g.id === "workshops")?.items ?? [];
 
   return (

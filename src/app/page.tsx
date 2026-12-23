@@ -7,11 +7,12 @@ import WorkshopSection from "@/components/home/WorkshopSection";
 import InstagramGallery from "@/components/home/InstagramGallery";
 import BrandValues from "@/components/home/BrandValues";
 import Newsletter from "@/components/home/Newsletter";
-import { site } from "@/data/site";
-import { concreteArtWorkshop } from "@/data/workshops";
+import { getStoreSnapshot } from "@/services/storefront";
 
-/** Organization structured data for search engines. */
-const jsonLd = {
+export default async function HomePage() {
+  const { site, workshop: concreteArtWorkshop } = await getStoreSnapshot();
+  /** Organization structured data for search engines. */
+  const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Store",
   name: site.name,
@@ -25,9 +26,8 @@ const jsonLd = {
     priceCurrency: "PKR",
     price: concreteArtWorkshop.pricing[1].amount,
   },
-};
+  };
 
-export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/data/products";
-import { collections } from "@/data/collections";
 import { siteUrl } from "@/lib/site-url";
+import { getStoreSnapshot } from "@/services/storefront";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { products, collections } = await getStoreSnapshot();
   const base = siteUrl();
   const pages = ["", "/shop", "/collections", "/workshops", "/about", "/contact", "/faq", "/shipping-returns", "/privacy", "/terms"];
   return [

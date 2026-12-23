@@ -8,12 +8,13 @@ import { useShop } from "@/components/providers/ShopProvider";
 import WishlistButton from "@/components/shop/WishlistButton";
 import { InstagramIcon } from "@/components/ui/icons";
 import { MAX_QTY } from "@/lib/cart-store";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
 
 /** Quantity, add-to-bag, save and DM actions, plus a sticky bar once the main button scrolls away. */
 export default function ProductPurchase({ product }: { product: Product }) {
+  const { site } = useStoreData();
   const { addToBag, openBag } = useShop();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);

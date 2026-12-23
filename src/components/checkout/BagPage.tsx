@@ -11,13 +11,13 @@ import { InstagramIcon } from "@/components/ui/icons";
 import { cart, MAX_QTY } from "@/lib/cart-store";
 import { useBag } from "@/lib/order";
 import { wishlist, useWishlist } from "@/lib/wishlist-store";
-import { categoryLabel } from "@/data/collections";
-import { productHref, products } from "@/data/products";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
+import { productHref } from "@/data/products";
 import { formatPrice } from "@/lib/utils";
 
 export default function BagPage() {
   const { items, count, subtotal, onRequest } = useBag();
+  const { products, categoryLabel, site } = useStoreData();
   const saved = useWishlist();
   const suggestions = products.filter((p) => !items.some((i) => i.product.id === p.id)).slice(0, 4);
 

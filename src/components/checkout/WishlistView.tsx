@@ -6,12 +6,13 @@ import { Heart, ShoppingBag } from "lucide-react";
 import ProductCard from "@/components/shop/ProductCard";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useWishlist, wishlist } from "@/lib/wishlist-store";
-import { getProduct } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 
 export default function WishlistView() {
   const ids = useWishlist();
+  const { products } = useStoreData();
   const { addToBag } = useShop();
-  const items = ids.flatMap((id) => getProduct(id) ?? []);
+  const items = ids.flatMap((id) => products.find((product) => product.id === id) ?? []);
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-10 pb-24 sm:px-6 lg:px-8">

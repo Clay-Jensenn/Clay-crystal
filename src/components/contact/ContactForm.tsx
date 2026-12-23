@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ClipboardCopy } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/icons";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { cn } from "@/lib/utils";
 
 const topics = ["Order question", "Custom piece", "Workshop booking", "Something else"];
@@ -14,6 +14,7 @@ const topics = ["Order question", "Custom piece", "Workshop booking", "Something
  * an Instagram DM. Swap `onSubmit` for an API call once an inbox/email exists.
  */
 export default function ContactForm() {
+  const { site } = useStoreData();
   const [topic, setTopic] = useState(topics[0]);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -30,6 +31,16 @@ export default function ContactForm() {
     setError(next);
     if (next.name || next.message) return;
     const text = `Hi Clay & Crystal! ${topic}\n\n${message.trim()}\n\n${name.trim()}`;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), topic, message: message.trim() }),
+      });
+      if (!response.ok) setError({ message: "We saved a copy for Instagram, but the studio inbox didn't receive it. Please try again." });
+    } catch {
+      setError({ message: "We couldn't reach the studio inbox. You can still send this on Instagram." });
+    }
     setReady(text);
     try {
       await navigator.clipboard.writeText(text);

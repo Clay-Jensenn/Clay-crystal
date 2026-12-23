@@ -4,10 +4,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useShop } from "@/components/providers/ShopProvider";
-import { getProduct } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 
 export default function AddedToast() {
   const { lastAdded, openBag, bagOpen, quickView } = useShop();
+  const { products } = useStoreData();
   const [visibleAt, setVisibleAt] = useState<number | null>(null);
 
   // Show for each new add (the quick view has its own inline confirmation).
@@ -23,7 +24,7 @@ export default function AddedToast() {
     return () => window.clearTimeout(t);
   }, [visibleAt]);
 
-  const product = lastAdded ? getProduct(lastAdded.id) : undefined;
+  const product = lastAdded ? products.find((item) => item.id === lastAdded.id) : undefined;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4" role="status" aria-live="polite">

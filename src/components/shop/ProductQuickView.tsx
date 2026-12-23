@@ -7,13 +7,13 @@ import { ArrowRight, Check, Minus, Plus, X } from "lucide-react";
 import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon } from "@/components/ui/icons";
 import { useShop } from "@/components/providers/ShopProvider";
-import { categoryLabel } from "@/data/collections";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { productHref } from "@/data/products";
 import { formatPrice } from "@/lib/utils";
 
 export default function ProductQuickView() {
   const { quickView: product, closeQuickView, addToBag } = useShop();
+  const { categoryLabel, site } = useStoreData();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 

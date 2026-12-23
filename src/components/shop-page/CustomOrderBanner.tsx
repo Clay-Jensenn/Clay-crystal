@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
 const steps = [
   { n: "01", title: "Pick a piece", text: "A tray, candle holder, clock or scrunchie from the shop." },
@@ -12,7 +12,8 @@ const steps = [
 ];
 
 /** "How custom orders work" band, plus a cross-link to the workshops. */
-export default function CustomOrderBanner() {
+export default async function CustomOrderBanner() {
+  const { site } = await getStoreSnapshot();
   return (
     <section aria-labelledby="custom-heading" className="px-5 pb-24 sm:px-6 lg:px-8">
       <Reveal className="grain relative mx-auto grid max-w-7xl overflow-hidden rounded-[2.25rem] bg-ink text-cream lg:grid-cols-[1.25fr_1fr]">

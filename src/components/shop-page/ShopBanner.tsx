@@ -3,8 +3,7 @@ import Link from "next/link";
 import { ChevronRight, Gift, Hand, Palette } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { BrushBlob, InstagramIcon, Sunburst } from "@/components/ui/icons";
-import { products } from "@/data/products";
-import { collections } from "@/data/collections";
+import { getStoreSnapshot } from "@/services/storefront";
 
 const perks = [
   { icon: Hand, title: "Handmade in Hyderabad", text: "Shaped, painted & finished by hand" },
@@ -13,7 +12,8 @@ const perks = [
   { icon: Gift, title: "Gift-ready kits", text: "Paint-your-own boxes with ribbon" },
 ];
 
-export default function ShopBanner() {
+export default async function ShopBanner() {
+  const { products, collections } = await getStoreSnapshot();
   return (
     <>
       <section aria-labelledby="shop-title" className="grain relative overflow-hidden bg-blush/45">

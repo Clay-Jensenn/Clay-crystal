@@ -8,22 +8,23 @@ import PageHero from "@/components/ui/PageHero";
 import { LinkButton } from "@/components/ui/Button";
 import ProductCard from "@/components/shop/ProductCard";
 import CustomOrderBanner from "@/components/shop-page/CustomOrderBanner";
-import { collectionIntro, collections, getCollection } from "@/data/collections";
-import { products } from "@/data/products";
+import { getStoreSnapshot } from "@/services/storefront";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { collections } = await getStoreSnapshot();
   return collections.map((c) => ({ id: c.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/collections/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const c = getCollection(id);
+  const { collections } = await getStoreSnapshot();
+  const c = collections.find((item) => item.id === id);
   if (!c) return {};
   return {
     title: c.name,
-    description: collectionIntro[c.id],
+    description: c.intro,
     alternates: { canonical: `/collections/${c.id}` },
-    openGraph: { title: c.name, description: collectionIntro[c.id], images: [{ url: c.image.src, alt: c.image.alt }] },
+    openGraph: { title: c.name, description: c.intro, images: [{ url: c.image.src, alt: c.image.alt }] },
   };
 }
 
@@ -51,7 +52,8 @@ function CollectionSkeleton() {
 
 async function CollectionContent({ params }: { params: PageProps<"/collections/[id]">["params"] }) {
   const { id } = await params;
-  const collection = getCollection(id);
+  const { collections, products } = await getStoreSnapshot();
+  const collection = collections.find((item) => item.id === id);
   if (!collection) notFound();
 
   const items = products.filter((p) => p.category === collection.id);
@@ -68,7 +70,7 @@ async function CollectionContent({ params }: { params: PageProps<"/collections/[
             {first} <em className="text-terracotta">{rest.join(" ")}</em>
           </>
         }
-        intro={collectionIntro[collection.id]}
+        intro={collection.intro}
         image={collection.image}
       >
         <div className="mt-8 flex flex-wrap items-center gap-3">

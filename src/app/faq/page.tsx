@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import Accordion from "@/components/ui/Accordion";
 import { InstagramIcon } from "@/components/ui/icons";
-import { faqGroups } from "@/data/faq";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -11,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { faqGroups, site } = await getStoreSnapshot();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

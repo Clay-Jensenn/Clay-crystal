@@ -4,8 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
-import { collectionIntro, collections } from "@/data/collections";
-import { products } from "@/data/products";
+import { getStoreSnapshot } from "@/services/storefront";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -14,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/collections" },
 };
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const { collections, products } = await getStoreSnapshot();
   return (
     <main id="main">
       <PageHero
@@ -51,7 +51,7 @@ export default function CollectionsPage() {
                   <div className={cn("lg:col-span-5", flip && "lg:order-1")}>
                     <p className="eyebrow">{c.tagline}</p>
                     <h2 className="mt-4 font-serif text-4xl leading-tight font-light text-ink sm:text-5xl">{c.name}</h2>
-                    <p className="mt-5 text-lg leading-relaxed text-ink-soft">{collectionIntro[c.id]}</p>
+                    <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.intro}</p>
 
                     <div className="mt-7 flex -space-x-3">
                       {items.slice(0, 4).map((p) => (

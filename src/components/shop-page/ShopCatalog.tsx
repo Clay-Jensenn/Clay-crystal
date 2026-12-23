@@ -9,9 +9,7 @@ import ProductCard from "@/components/shop/ProductCard";
 import Overlay from "@/components/ui/Overlay";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
 import FilterPanel from "./FilterPanel";
-import { products } from "@/data/products";
-import { categoryLabel, collections } from "@/data/collections";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import {
   activeFilterCount,
   colorOptions,
@@ -32,10 +30,10 @@ import type { SortKey } from "@/types";
 
 type Density = "comfortable" | "compact";
 
-function chipLabel(key: FacetKey, value: string) {
+function chipLabel(key: FacetKey, value: string, labels: Record<string, string>) {
   switch (key) {
     case "categories":
-      return categoryLabel[value as keyof typeof categoryLabel];
+      return labels[value] ?? value;
     case "colors":
       return colorOptions.find((c) => c.id === value)?.label ?? value;
     case "materials":
@@ -49,6 +47,7 @@ function chipLabel(key: FacetKey, value: string) {
 
 /** Instagram-highlight style shortcuts to each collection. */
 function CategoryBubbles({ active, onSelect }: { active: string[]; onSelect: (id: string | null) => void }) {
+  const { collections } = useStoreData();
   const allActive = active.length === 0;
   const items = [{ id: null, name: "All pieces", image: "/images/brand/logo.jpg" }, ...collections.map((c) => ({ id: c.id, name: c.name, image: c.image.src }))];
   return (
@@ -75,6 +74,7 @@ function CategoryBubbles({ active, onSelect }: { active: string[]; onSelect: (id
 }
 
 function PromoTile() {
+  const { site } = useStoreData();
   return (
     <motion.a
       href={site.instagram.dm}
@@ -134,7 +134,8 @@ export default function ShopCatalog() {
     update({ ...filters, [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
   };
 
-  const results = useMemo(() => sortProducts(filterProducts(products, filters), filters.sort), [filters]);
+  const { products, categoryLabel, collections, site } = useStoreData();
+  const results = useMemo(() => sortProducts(filterProducts(products, filters, categoryLabel), filters.sort), [products, filters, categoryLabel]);
   const activeCount = activeFilterCount(filters);
   const facetCount = activeCount - (filters.q.trim() ? 1 : 0);
   const showPromo = activeCount === 0 && filters.sort === "featured" && results.length > 4;
@@ -260,9 +261,9 @@ export default function ShopCatalog() {
                   type="button"
                   onClick={() => toggle(key, value)}
                   className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blush/70 pr-2 pl-3.5 text-xs font-semibold text-brown transition hover:bg-blush"
-                  aria-label={`Remove filter: ${chipLabel(key, value)}`}
+                  aria-label={`Remove filter: ${chipLabel(key, value, categoryLabel)}`}
                 >
-                  {chipLabel(key, value)} <X className="size-3.5" aria-hidden />
+                  {chipLabel(key, value, categoryLabel)} <X className="size-3.5" aria-hidden />
                 </motion.button>
               ))}
             </AnimatePresence>

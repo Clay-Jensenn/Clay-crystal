@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, ShieldCheck, ShoppingBag } from "lucide-react";
 import CheckoutSteps from "./CheckoutSteps";
@@ -9,7 +9,7 @@ import OrderSummary from "./OrderSummary";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
 import { cart } from "@/lib/cart-store";
 import { orderMessage, useBag, type OrderDetails } from "@/lib/order";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { cn, isValidEmail } from "@/lib/utils";
 
 type Errors = Partial<Record<keyof OrderDetails, string>>;
@@ -68,11 +68,15 @@ function Field({
 }
 
 export default function CheckoutForm() {
+  const { site } = useStoreData();
   const { items, subtotal, onRequest } = useBag();
+  const idempotency = useRef(typeof crypto !== "undefined" ? crypto.randomUUID() : `cc-${Date.now()}`);
   const [details, setDetails] = useState<OrderDetails>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [placed, setPlaced] = useState<{ reference: string; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [pending, setPending] = useState(false);
 
   const set = (k: keyof OrderDetails) => (e: { target: { value: string } }) => {
     setDetails((d) => ({ ...d, [k]: e.target.value }));
@@ -88,20 +92,37 @@ export default function CheckoutForm() {
     }
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const found = validate(details);
     setErrors(found);
+    setFormError("");
     if (Object.keys(found).length) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
-    const reference = `CC-${Date.now().toString(36).slice(-6).toUpperCase()}`;
-    const message = orderMessage(reference, items, subtotal, details);
-    setPlaced({ reference, message });
-    void copy(message);
-    cart.clear();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setPending(true);
+    try {
+      const response = await fetch("/api/order-requests", {
+        method: "POST",
+        headers: { "content-type": "application/json", "idempotency-key": idempotency.current },
+        body: JSON.stringify({ ...details, lines: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })) }),
+      });
+      const json = (await response.json()) as { success?: boolean; data?: { reference: string }; error?: { message?: string } };
+      if (!response.ok || !json.success || !json.data?.reference) {
+        setFormError(json.error?.message || "We couldn't save your request. Please try again.");
+        setPending(false);
+        return;
+      }
+      const message = orderMessage(json.data.reference, items, subtotal, details);
+      setPlaced({ reference: json.data.reference, message });
+      void copy(message);
+      cart.clear();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setFormError("We couldn't save your request. Please try again.");
+      setPending(false);
+    }
   };
 
   if (placed) {
@@ -239,8 +260,9 @@ export default function CheckoutForm() {
             </p>
           </div>
 
-          <button type="submit" className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brown text-lg font-semibold text-cream shadow-[0_14px_34px_-14px_rgba(117,67,47,.7)] transition hover:bg-ink active:scale-[0.99]">
-            Place order request
+          {formError && <p className="text-sm text-terracotta" role="alert">{formError}</p>}
+          <button type="submit" disabled={pending} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brown text-lg font-semibold text-cream shadow-[0_14px_34px_-14px_rgba(117,67,47,.7)] transition hover:bg-ink active:scale-[0.99] disabled:opacity-60">
+            {pending ? "Saving your request…" : "Place order request"}
           </button>
           <p className="text-center text-xs text-ink-soft">
             By placing a request you agree to our{" "}

@@ -116,10 +116,10 @@ export function activeFilterCount(f: FilterState) {
 
 /* ---------- Matching, faceted counts & sorting ---------- */
 
-function matchesQuery(p: Product, q: string) {
+function matchesQuery(p: Product, q: string, labels: Record<string, string>) {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return true;
-  const hay = [p.name, p.description, categoryLabel[p.category], ...p.tags, ...p.colors, p.material ?? ""].join(" ").toLowerCase();
+  const hay = [p.name, p.description, labels[p.category] ?? "", ...p.tags, ...p.colors, p.material ?? ""].join(" ").toLowerCase();
   return terms.every((t) => hay.includes(t));
 }
 
@@ -132,8 +132,8 @@ const facetMatch: Record<FacetKey, (p: Product, selected: string[]) => boolean> 
 };
 
 /** Values within a facet are OR-ed; facets are AND-ed (highlights are AND-ed within too). */
-function matches(p: Product, f: FilterState, ignore?: FacetKey) {
-  if (!matchesQuery(p, f.q)) return false;
+function matches(p: Product, f: FilterState, ignore: FacetKey | undefined, labels: Record<string, string>) {
+  if (!matchesQuery(p, f.q, labels)) return false;
   return (Object.keys(facetMatch) as FacetKey[]).every((key) => {
     if (key === ignore) return true;
     const selected = f[key] as string[];
@@ -141,16 +141,16 @@ function matches(p: Product, f: FilterState, ignore?: FacetKey) {
   });
 }
 
-export function filterProducts(list: Product[], f: FilterState) {
-  return list.filter((p) => matches(p, f));
+export function filterProducts(list: Product[], f: FilterState, labels: Record<string, string> = categoryLabel) {
+  return list.filter((p) => matches(p, f, undefined, labels));
 }
 
 /**
  * How many products each option would show, given every *other* active filter.
  * That way an option's count never drops to zero just because a sibling option is selected.
  */
-export function facetCounts(list: Product[], f: FilterState, key: FacetKey, value: string) {
-  return list.filter((p) => matches(p, f, key) && facetMatch[key](p, [value])).length;
+export function facetCounts(list: Product[], f: FilterState, key: FacetKey, value: string, labels: Record<string, string> = categoryLabel) {
+  return list.filter((p) => matches(p, f, key, labels) && facetMatch[key](p, [value])).length;
 }
 
 export function sortProducts(list: Product[], sort: SortKey) {

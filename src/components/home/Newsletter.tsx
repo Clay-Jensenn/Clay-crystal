@@ -28,10 +28,24 @@ export default function Newsletter() {
       return;
     }
     setStatus("loading");
-    // Frontend only for now: connect an email provider here in a later phase.
-    await new Promise((r) => setTimeout(r, 700));
-    setStatus("success");
-    setMessage("");
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const json = (await response.json()) as { success?: boolean; error?: { message?: string } };
+      if (!response.ok || !json.success) {
+        setStatus("error");
+        setMessage(json.error?.message || "We couldn't save that email. Please try again.");
+        return;
+      }
+      setStatus("success");
+      setMessage("");
+    } catch {
+      setStatus("error");
+      setMessage("We couldn't save that email. Please try again.");
+    }
   }
 
   return (

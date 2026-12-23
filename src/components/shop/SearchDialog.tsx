@@ -6,24 +6,21 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import Overlay from "@/components/ui/Overlay";
 import { useShop } from "@/components/providers/ShopProvider";
-import { products } from "@/data/products";
-import { categoryLabel, collections } from "@/data/collections";
+import { useStoreData } from "@/components/providers/StoreData";
 import { formatPrice } from "@/lib/utils";
-
-function matches(q: string) {
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
-  return products.filter((p) => {
-    const hay = [p.name, p.description, categoryLabel[p.category], ...p.tags].join(" ").toLowerCase();
-    return terms.every((t) => hay.includes(t));
-  });
-}
 
 export default function SearchDialog() {
   const { searchOpen, closeSearch, openSearch, openQuickView } = useShop();
+  const { products, categoryLabel, collections } = useStoreData();
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
-  const results = matches(deferred);
+  const terms = deferred.toLowerCase().split(/\s+/).filter(Boolean);
+  const results = terms.length
+    ? products.filter((product) => {
+        const hay = [product.name, product.description, categoryLabel[product.category], ...product.tags].join(" ").toLowerCase();
+        return terms.every((term) => hay.includes(term));
+      })
+    : [];
 
   // Cmd/Ctrl + K and "/" open search.
   useEffect(() => {

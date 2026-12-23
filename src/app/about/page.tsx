@@ -8,7 +8,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
 import BrandValues from "@/components/home/BrandValues";
 import InstagramGallery from "@/components/home/InstagramGallery";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -22,7 +22,8 @@ const process = [
   { title: "Paint", text: "Each piece is painted by hand: soft marbling, deep colour or your own combination.", image: "/images/workshops/paint-table.jpg", alt: "Paints and brushes on a table" },
   { title: "Gild", text: "Gold-leaf edges and sculpted bows add the finishing details.", image: "/images/products/leaf-tray-black-gold.jpg", alt: "Charcoal leaf tray with a gold-leaf vein" },];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { site } = await getStoreSnapshot();
   return (
     <main id="main">
       <PageHero

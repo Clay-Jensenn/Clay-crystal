@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { cart, useCartLines } from "@/lib/cart-store";
-import { getProduct } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 import type { Product } from "@/types";
 import ShoppingBagDrawer from "@/components/shop/ShoppingBagDrawer";
 import SearchDialog from "@/components/shop/SearchDialog";
@@ -28,6 +28,7 @@ interface ShopUI {
 const ShopContext = createContext<ShopUI | null>(null);
 
 export function ShopProvider({ children }: { children: ReactNode }) {
+  const { products } = useStoreData();
   const [bagOpen, setBagOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickViewId, setQuickViewId] = useState<string | null>(null);
@@ -42,7 +43,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     () => ({
       bagOpen,
       searchOpen,
-      quickView: quickViewId ? (getProduct(quickViewId) ?? null) : null,
+      quickView: quickViewId ? (products.find((product) => product.id === quickViewId) ?? null) : null,
       openBag: () => setBagOpen(true),
       closeBag: () => setBagOpen(false),
       openSearch: () => setSearchOpen(true),
@@ -52,7 +53,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       addToBag,
       lastAdded,
     }),
-    [bagOpen, searchOpen, quickViewId, addToBag, lastAdded],
+    [bagOpen, searchOpen, quickViewId, addToBag, lastAdded, products],
   );
 
   return (

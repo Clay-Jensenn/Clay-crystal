@@ -5,7 +5,7 @@ import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
 import ContactForm from "@/components/contact/ContactForm";
 import { InstagramIcon } from "@/components/ui/icons";
-import { site } from "@/data/site";
+import { getStoreSnapshot } from "@/services/storefront";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { site } = await getStoreSnapshot();
   const { email, whatsapp } = site.contact;
   const channels = [
     { icon: InstagramIcon, title: "Instagram DM", value: site.instagram.handle, href: site.instagram.dm, note: "Fastest way to reach us, for orders, custom pieces & workshops" },

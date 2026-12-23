@@ -1,13 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import Logo from "./Logo";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
-import { collections } from "@/data/collections";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 
 const year = 2026;
 
 export default function Footer() {
+  const { site, collections } = useStoreData();
   const { email, whatsapp } = site.contact;
 
   return (

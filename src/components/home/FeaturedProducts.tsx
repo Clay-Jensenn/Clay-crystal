@@ -7,9 +7,7 @@ import { LayoutGroup, motion } from "framer-motion";
 import ProductCard from "@/components/shop/ProductCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { InstagramIcon } from "@/components/ui/icons";
-import { products } from "@/data/products";
-import { categoryLabel } from "@/data/collections";
-import { site } from "@/data/site";
+import { useStoreData } from "@/components/providers/StoreData";
 import { cn } from "@/lib/utils";
 import type { CategoryId } from "@/types";
 
@@ -18,6 +16,7 @@ type Filter = "all" | CategoryId;
 const filters: Filter[] = ["all", ...(Object.keys(categoryLabel) as CategoryId[])];
 
 export default function FeaturedProducts() {
+  const { products, categoryLabel, site } = useStoreData();
   const [filter, setFilter] = useState<Filter>("all");
 
   const visible = filter === "all" ? products.slice(0, 8) : products.filter((p) => p.category === filter);

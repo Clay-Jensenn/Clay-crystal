@@ -3,8 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
-import { categoryLabel } from "@/data/collections";
-import { products } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 import {
   colorOptions,
   facetCounts,
@@ -83,7 +82,8 @@ function CheckRow({ checked, label, count, onChange }: { checked: boolean; label
 }
 
 export default function FilterPanel({ filters, onToggle, idPrefix }: FilterPanelProps) {
-  const count = (key: FacetKey, value: string) => facetCounts(products, filters, key, value);
+  const { products, categoryLabel } = useStoreData();
+  const count = (key: FacetKey, value: string) => facetCounts(products, filters, key, value, categoryLabel);
 
   return (
     <div>

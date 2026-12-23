@@ -7,8 +7,8 @@ import { ArrowUpRight, CalendarDays, Clock, MapPin, Play, Sparkles } from "lucid
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { InstagramIcon, Sunburst } from "@/components/ui/icons";
-import { concreteArtWorkshop as ws, workshopReels } from "@/data/workshops";
-import { site } from "@/data/site";
+import { workshopReels } from "@/data/workshops";
+import { useStoreData } from "@/components/providers/StoreData";
 import { formatPrice } from "@/lib/utils";
 
 // "Now" is read once on the client so past sessions are never shown as upcoming,
@@ -17,6 +17,7 @@ const clientNow = typeof window === "undefined" ? null : Date.now();
 const useNow = () => useSyncExternalStore(() => () => {}, () => clientNow, () => null);
 
 export default function WorkshopSection() {
+  const { workshop: ws, site } = useStoreData();
   const now = useNow();
   const upcoming = now === null ? [] : ws.sessions.filter((s) => new Date(s.date).getTime() > now);
   const past = now === null ? ws.sessions : ws.sessions.filter((s) => new Date(s.date).getTime() <= now);

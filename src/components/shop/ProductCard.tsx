@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Eye, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useShop } from "@/components/providers/ShopProvider";
-import { categoryLabel } from "@/data/collections";
+import { useStoreData } from "@/components/providers/StoreData";
 import { productHref } from "@/data/products";
 import WishlistButton from "./WishlistButton";
 import { cn, formatPrice } from "@/lib/utils";
@@ -13,6 +13,7 @@ import type { Product } from "@/types";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { addToBag, openQuickView } = useShop();
+  const { categoryLabel } = useStoreData();
 
   return (
     <motion.article

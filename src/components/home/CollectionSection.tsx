@@ -5,8 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { collections } from "@/data/collections";
-import { products } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 import { cn } from "@/lib/utils";
 
 /** Gallery-style spans for the desktop bento grid, in collection order. */
@@ -21,6 +20,7 @@ const layout = [
 ];
 
 export default function CollectionSection() {
+  const { collections, products } = useStoreData();
   return (
     <section id="collections" aria-labelledby="collections-heading" className="bg-cream py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">

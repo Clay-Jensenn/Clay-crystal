@@ -1,7 +1,7 @@
 "use client";
 
 import { useCartLines } from "@/lib/cart-store";
-import { getProduct } from "@/data/products";
+import { useStoreData } from "@/components/providers/StoreData";
 import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -13,8 +13,9 @@ export interface BagItem {
 /** Bag lines joined with their products, plus totals. Prices on request count as 0 in the subtotal. */
 export function useBag() {
   const lines = useCartLines();
+  const { products } = useStoreData();
   const items: BagItem[] = lines.flatMap((l) => {
-    const product = getProduct(l.productId);
+    const product = products.find((item) => item.id === l.productId);
     return product ? [{ product, quantity: l.quantity }] : [];
   });
   return {
