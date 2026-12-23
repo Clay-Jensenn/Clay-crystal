@@ -1,9 +1,11 @@
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { listSubscribers } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function SubscribersPage() {
+  await requireAdminPage();
   const subscribers = await listSubscribers();
   return (
     <>

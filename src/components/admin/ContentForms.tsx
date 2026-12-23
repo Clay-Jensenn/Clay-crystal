@@ -26,12 +26,14 @@ export function WorkshopForm({ initial }: { initial: WorkshopValue }) {
   const [saved, setSaved] = useState(false);
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    setSaved(false);
     try {
       await adminSend("/api/admin/workshop", "PUT", {
         ...value,
         includes: lines(value.includes),
         makes: lines(value.makes),
-        sessions: value.sessions.filter((session) => session.label && session.sourcePost),
+        sessions: value.sessions.filter((session) => session.label.trim()),
       });
       setSaved(true);
       setError("");
@@ -90,6 +92,8 @@ export function FaqForm({ initial }: { initial: { id: string; title: string; ite
   const [saved, setSaved] = useState(false);
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    setSaved(false);
     try {
       await adminSend("/api/admin/faq", "PUT", { groups });
       setSaved(true);
@@ -129,6 +133,8 @@ export function PolicyForm({ slug, initial }: { slug: string; initial: { title: 
   const [saved, setSaved] = useState(false);
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    setSaved(false);
     try {
       await adminSend(`/api/admin/policies/${slug}`, "PUT", value);
       setSaved(true);
@@ -159,16 +165,25 @@ export function PolicyForm({ slug, initial }: { slug: string; initial: { title: 
 
 export function MessageActions({ id, read }: { id: string; read: boolean }) {
   const router = useRouter();
+  const [error, setError] = useState("");
   return (
+    <span className="flex flex-wrap items-center gap-3">
+    <Notice error={error} />
     <button
       type="button"
       className="text-sm font-semibold text-brown underline-offset-2 hover:underline"
       onClick={async () => {
-        await adminSend(`/api/admin/messages/${id}`, "PATCH", { read: !read });
-        router.refresh();
+        setError("");
+        try {
+          await adminSend(`/api/admin/messages/${id}`, "PATCH", { read: !read });
+          router.refresh();
+        } catch (caught) {
+          setError(caught instanceof Error ? caught.message : "Could not update.");
+        }
       }}
     >
       {read ? "Mark unread" : "Mark read"}
     </button>
+    </span>
   );
 }

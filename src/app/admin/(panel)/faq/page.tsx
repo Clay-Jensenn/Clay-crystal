@@ -1,10 +1,12 @@
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { FaqForm } from "@/components/admin/ContentForms";
 import { getFaqAdmin } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function FaqAdminPage() {
+  await requireAdminPage();
   const groups = await getFaqAdmin();
   return (
     <>

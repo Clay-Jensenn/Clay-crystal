@@ -2,10 +2,12 @@ import { AdminHeader } from "@/components/admin/AdminShell";
 import { CollectionForm } from "@/components/admin/Editors";
 import { listAdminCollections } from "@/services/admin";
 import { notFound } from "next/navigation";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function EditCollectionPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const collections = await listAdminCollections();
   const collection = collections.find((item) => String(item._id) === id);

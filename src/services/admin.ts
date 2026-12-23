@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, destroySession } from "@/lib/session";
 import {
+  AdminSessionModel,
   AdminUserModel,
   CollectionModel,
   ContactMessageModel,
@@ -43,6 +44,20 @@ export async function loginAdmin(email: string, password: string) {
   await user.save();
   await createSession(String(user._id));
   return { email: user.email, name: user.name };
+}
+
+export async function changePassword(adminId: string, currentPassword: string, newPassword: string) {
+  await connectDb();
+  const user = await AdminUserModel.findById(adminId);
+  if (!user) throw new AppError("UNAUTHORIZED", "Please sign in.", 401);
+  if (!(await verifyPassword(currentPassword, user.passwordHash))) {
+    throw new AppError("VALIDATION_ERROR", "The current password is not right.", 400);
+  }
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+  // End every session, then start a fresh one for this browser.
+  await AdminSessionModel.deleteMany({ adminId: user._id });
+  await createSession(String(user._id));
 }
 
 export async function logoutAdmin() {
@@ -148,9 +163,28 @@ export async function updatePolicy(slug: string, input: { title: string; descrip
   revalidateStorefront();
 }
 
-export async function listOrders() {
+export const PAGE_SIZE = 25;
+
+/** Case-insensitive "contains" match across several fields, with the search text taken literally. */
+function searchFilter(q: string, fields: string[]) {
+  if (!q) return {};
+  const pattern = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  return { $or: fields.map((field) => ({ [field]: pattern })) };
+}
+
+/** Keeps a requested page inside the range that exists for `total` results. */
+function paginate(total: number, requested: number) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(Math.max(1, requested), pages);
+  return { total, pages, page, skip: (page - 1) * PAGE_SIZE };
+}
+
+export async function listOrders({ q, status, page }: { q: string; status: string; page: number }) {
   await connectDb();
-  return OrderRequestModel.find().sort({ createdAt: -1 }).limit(200).lean();
+  const filter = { ...searchFilter(q, ["reference", "name", "phone", "email", "city"]), ...(status ? { status } : {}) };
+  const info = paginate(await OrderRequestModel.countDocuments(filter), page);
+  const items = await OrderRequestModel.find(filter).sort({ createdAt: -1, _id: -1 }).skip(info.skip).limit(PAGE_SIZE).lean();
+  return { ...info, items };
 }
 
 export async function getOrder(id: string) {
@@ -167,9 +201,15 @@ export async function updateOrder(id: string, status: OrderStatus, internalNote:
   return updated;
 }
 
-export async function listMessages() {
+export async function listMessages({ q, status, page }: { q: string; status: string; page: number }) {
   await connectDb();
-  return ContactMessageModel.find().sort({ createdAt: -1 }).limit(200).lean();
+  const filter = {
+    ...searchFilter(q, ["name", "topic", "message"]),
+    ...(status === "unread" ? { read: false } : status === "read" ? { read: true } : {}),
+  };
+  const info = paginate(await ContactMessageModel.countDocuments(filter), page);
+  const items = await ContactMessageModel.find(filter).sort({ createdAt: -1, _id: -1 }).skip(info.skip).limit(PAGE_SIZE).lean();
+  return { ...info, items };
 }
 
 export async function markMessage(id: string, read: boolean) {

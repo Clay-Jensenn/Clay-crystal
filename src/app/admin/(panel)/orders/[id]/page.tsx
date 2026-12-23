@@ -4,10 +4,12 @@ import { OrderForm } from "@/components/admin/Editors";
 import { getOrder } from "@/services/admin";
 import { formatPrice } from "@/lib/utils";
 import type { OrderStatus } from "@/types/store";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const order = await getOrder(id).catch(() => null);
   if (!order) notFound();

@@ -2,10 +2,12 @@ import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { listAdminProducts } from "@/services/admin";
 import { formatPrice } from "@/lib/utils";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function ProductsPage() {
+  await requireAdminPage();
   const products = await listAdminProducts();
   return (
     <>

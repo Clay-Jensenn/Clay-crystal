@@ -12,7 +12,7 @@ const groups = [
   { label: "Catalogue", links: [{ href: "/admin/products", label: "Products" }, { href: "/admin/collections", label: "Collections" }, { href: "/admin/workshops", label: "Workshops" }] },
   { label: "Content", links: [{ href: "/admin/faq", label: "FAQ" }, { href: "/admin/policies", label: "Policies" }] },
   { label: "Marketing", links: [{ href: "/admin/subscribers", label: "Subscribers" }] },
-  { label: "Settings", links: [{ href: "/admin/settings", label: "Store settings" }] },
+  { label: "Settings", links: [{ href: "/admin/settings", label: "Store settings" }, { href: "/admin/account", label: "Your account" }] },
 ];
 
 export default function AdminShell({ email, children }: { email: string; children: ReactNode }) {
@@ -78,5 +78,5 @@ export const fieldClass = "mt-2 w-full rounded-2xl border border-brown/20 bg-cre
 
 export function Notice({ error, saved }: { error?: string; saved?: boolean }) {
   if (!error && !saved) return null;
-  return <p className={error ? "text-sm text-terracotta" : "text-sm text-sage"} role="status">{error || "Saved."}</p>;
+  return <p className={error ? "text-sm whitespace-pre-line text-terracotta" : "text-sm text-sage"} role="status">{error || "Saved."}</p>;
 }

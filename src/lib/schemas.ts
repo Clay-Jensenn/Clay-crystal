@@ -3,7 +3,8 @@ import { z } from "zod";
 const category = z.enum(["trays", "candles", "clocks", "accessories", "kits"]);
 const color = z.enum(["pink", "red", "purple", "teal", "green", "charcoal", "ivory", "gold"]);
 const image = z.object({
-  src: z.string().trim().min(1).max(500),
+  // next/image only loads local files and the hosts listed in next.config.ts.
+  src: z.string().trim().min(1).max(500).regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/),
   alt: z.string().trim().min(1).max(300),
   width: z.number().int().positive().max(8000),
   height: z.number().int().positive().max(8000),
@@ -123,4 +124,9 @@ export const newsletterInput = z.object({
 export const loginInput = z.object({
   email: z.string().trim().email().max(120),
   password: z.string().min(8).max(200),
+});
+
+export const passwordChangeInput = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: z.string().min(8).max(200),
 });

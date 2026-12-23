@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { dashboardSummary } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function DashboardPage() {
+  await requireAdminPage();
   let summary: Awaited<ReturnType<typeof dashboardSummary>> | null = null;
   try {
     summary = await dashboardSummary();

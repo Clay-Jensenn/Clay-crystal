@@ -134,7 +134,7 @@ export default function ShopCatalog() {
     update({ ...filters, [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
   };
 
-  const { products, categoryLabel, collections, site } = useStoreData();
+  const { products, categoryLabel, site } = useStoreData();
   const results = useMemo(() => sortProducts(filterProducts(products, filters, categoryLabel), filters.sort), [products, filters, categoryLabel]);
   const activeCount = activeFilterCount(filters);
   const facetCount = activeCount - (filters.q.trim() ? 1 : 0);

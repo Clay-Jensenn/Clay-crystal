@@ -232,7 +232,7 @@ export const getProductBySlug = (slug: string) => products.find((p) => p.slug ==
 export const productHref = (p: { slug: string }) => `/products/${p.slug}`;
 
 /** Same category first, then pieces sharing a colour or material. */
-export function relatedProducts(product: (typeof products)[number], list: readonly (typeof products)[number] = products, limit = 4) {
+export function relatedProducts(product: (typeof products)[number], list: readonly (typeof products)[number][] = products, limit = 4) {
   const score = (p: (typeof products)[number]) =>
     (p.category === product.category ? 3 : 0) +
     p.colors.filter((c) => product.colors.includes(c)).length +

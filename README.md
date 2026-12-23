@@ -26,7 +26,8 @@ src/
 public/images/         brand/, products/, workshops/, gallery/
 ```
 
-Content lives in `src/data/*` (products, collections, workshops, gallery, FAQ).
+Content is edited in the admin panel. `src/data/*` holds the starting content, used by the seed script and
+as the fallback when no database is configured.
 
 ## Pages
 
@@ -44,8 +45,23 @@ Content lives in `src/data/*` (products, collections, workshops, gallery, FAQ).
 | `/shipping-returns`, `/privacy`, `/terms` | Policy pages, marked as drafts for the brand to confirm |
 | 404, `sitemap.xml`, `robots.txt` | Branded not-found page and SEO files |
 
-There is no backend: bag and saved pieces live in localStorage, and checkout/contact forms prepare a
-message for Instagram DM. Swap those for real APIs when the brand has a payment provider and inbox.
+Bag and saved pieces live in localStorage. Order requests, contact messages and newsletter sign-ups are
+saved to MongoDB, and checkout and contact also prepare a message for Instagram DM. No payment is taken.
+
+## Admin panel (`/admin`)
+
+1. Copy `.env.example` to `.env` and set `MONGODB_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+2. `npm run seed` loads the starting content and creates the admin account. It never overwrites records.
+3. `npm run dev`, then sign in at `/admin`.
+
+It manages products, collections, the workshop, FAQ, policies, store settings, order requests, messages
+and subscribers. Change the seeded password under **Your account**.
+
+**Images:** uploads are saved to `public/uploads` (4 MB limit). Back that folder up, or commit it. Hosts
+with a read-only disk, such as Vercel, can't accept uploads: add images on your own computer, then commit
+and deploy them. Or set the three `CLOUDINARY_*` variables to store images in Cloudinary instead.
+
+**Not built:** separate staff accounts and roles.
 
 ### Shop page (`/shop`)
 
@@ -77,7 +93,7 @@ The logo is the official file supplied by the client, used unaltered.
   `workshops.ts`; past dates are never shown as upcoming.
 - **Contact**: email and WhatsApp are empty in `site.ts` and show as "coming soon".
 - **Handle mismatch**: one Instagram caption tells people to DM `@clayandcrystal`. The real handle is `@clayand_crystal`.
-- **Newsletter**: frontend only. Connect an email provider in `Newsletter.tsx`.
+- **Newsletter**: addresses are saved and can be downloaded from the admin panel. No emails are sent.
 - **Checkout**: creates an order request sent over Instagram DM. Add a payment provider when ready.
 - **Policies**: shipping, privacy and terms pages are drafts. Have the brand confirm them.
 - Set `NEXT_PUBLIC_SITE_URL` for correct Open Graph URLs.

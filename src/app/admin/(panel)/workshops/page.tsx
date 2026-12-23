@@ -1,10 +1,12 @@
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { WorkshopForm } from "@/components/admin/ContentForms";
 import { getWorkshopAdmin } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function WorkshopAdminPage() {
+  await requireAdminPage();
   const workshop = await getWorkshopAdmin();
   return (
     <>

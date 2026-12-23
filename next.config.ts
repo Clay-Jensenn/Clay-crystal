@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
     // Next.js 16 requires an explicit allowlist of quality values.
     qualities: [75, 85],
     formats: ["image/avif", "image/webp"],
+    // Images uploaded from the admin panel.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: process.env.CLOUDINARY_CLOUD_NAME ? `/${process.env.CLOUDINARY_CLOUD_NAME}/**` : "/**",
+      },
+    ],
   },
   turbopack: {
     rules: {

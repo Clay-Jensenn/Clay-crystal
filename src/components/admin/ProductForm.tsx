@@ -58,8 +58,13 @@ export default function ProductForm({ initial }: { initial?: ProductFormValue })
   const upload = async (file: File) => {
     const body = new FormData();
     body.set("file", file);
-    const data = (await adminSend("/api/admin/upload", "POST", body)) as { src: string };
-    set("image", { ...value.image, src: data.src, alt: value.image.alt || value.name });
+    setError("");
+    const data = (await adminSend("/api/admin/upload", "POST", body)) as { src: string; width?: number; height?: number };
+    // Functional update, so text typed while the upload ran is kept.
+    setValue((current) => ({
+      ...current,
+      image: { src: data.src, alt: current.image.alt || current.name, width: data.width ?? current.image.width, height: data.height ?? current.image.height },
+    }));
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -67,6 +72,12 @@ export default function ProductForm({ initial }: { initial?: ProductFormValue })
     setPending(true);
     setError("");
     setSaved(false);
+    // A non-number would otherwise be sent as null and saved as "price on request".
+    if (priceText.trim() !== "" && !/^\d+$/.test(priceText.trim())) {
+      setError("Price in PKR must be a whole number, without commas. Leave it empty for price on request.");
+      setPending(false);
+      return;
+    }
     const payload = {
       ...value,
       price: priceText.trim() === "" ? null : Number(priceText),

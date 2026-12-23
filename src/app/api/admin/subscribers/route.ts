@@ -1,8 +1,10 @@
+import { connection } from "next/server";
 import { listSubscribers } from "@/services/admin";
 import { requireAdmin } from "@/lib/session";
 import { handle } from "@/lib/http";
 
 export async function GET(request: Request) {
+  await connection(); // needs a real request, so skip it at build time
   return handle(async () => {
     await requireAdmin();
     const url = new URL(request.url);

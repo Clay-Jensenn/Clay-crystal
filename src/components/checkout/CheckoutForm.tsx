@@ -70,7 +70,8 @@ function Field({
 export default function CheckoutForm() {
   const { site } = useStoreData();
   const { items, subtotal, onRequest } = useBag();
-  const idempotency = useRef(typeof crypto !== "undefined" ? crypto.randomUUID() : `cc-${Date.now()}`);
+  // Made on first submit and reused on retries, so one order is never saved twice.
+  const idempotencyKey = useRef("");
   const [details, setDetails] = useState<OrderDetails>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [placed, setPlaced] = useState<{ reference: string; message: string } | null>(null);
@@ -102,10 +103,11 @@ export default function CheckoutForm() {
       return;
     }
     setPending(true);
+    idempotencyKey.current ||= crypto.randomUUID();
     try {
       const response = await fetch("/api/order-requests", {
         method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": idempotency.current },
+        headers: { "content-type": "application/json", "idempotency-key": idempotencyKey.current },
         body: JSON.stringify({ ...details, lines: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })) }),
       });
       const json = (await response.json()) as { success?: boolean; data?: { reference: string }; error?: { message?: string } };

@@ -30,8 +30,34 @@ export function parseBody<T>(schema: ZodType<T>, data: unknown): T {
 function issues(error: ZodError) {
   return error.issues.map((issue) => ({
     path: issue.path.join(".") || "body",
-    message: issue.message,
+    message: describe(issue),
   }));
+}
+
+/** Plain wording for the common schema failures. Custom messages from the schemas pass through. */
+function describe(issue: ZodError["issues"][number]) {
+  switch (issue.code) {
+    case "too_small":
+    case "too_big": {
+      const small = issue.code === "too_small";
+      const limit = Number(small ? issue.minimum : issue.maximum);
+      if (small && limit === 1 && (issue.origin === "string" || issue.origin === "array")) return "is required";
+      if (issue.origin === "string") return `must be ${small ? "at least" : "no more than"} ${limit} characters`;
+      if (issue.origin === "array") return `must have ${small ? "at least" : "no more than"} ${limit} entries`;
+      return `must be ${limit} or ${small ? "more" : "less"}`;
+    }
+    case "invalid_format":
+      if (issue.path.at(-1) === "src") return "must be an uploaded image, or a path starting with /";
+      if (issue.format === "url") return "must be a full web address, starting with https://";
+      if (issue.format === "email") return "must be a valid email address";
+      return "has characters or a format that isn't allowed";
+    case "invalid_type":
+      return "is missing or not the right kind of value";
+    case "invalid_value":
+      return "isn't one of the allowed options";
+    default:
+      return issue.message;
+  }
 }
 
 export async function handle(work: () => Promise<Response>) {

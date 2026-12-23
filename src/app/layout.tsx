@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Fraunces, Manrope } from "next/font/google";
 import AppShell from "@/components/providers/AppShell";
 import { StoreDataProvider } from "@/components/providers/StoreData";
@@ -53,7 +54,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <StoreDataProvider value={{ products: data.products, collections: data.collections, categoryLabel: data.categoryLabel, site: data.site, workshop: data.workshop }}>
-          <AppShell>{children}</AppShell>
+          {/* The shell reads the path, which is unknown until request time for products added after a build. */}
+          <Suspense fallback={null}>
+            <AppShell>{children}</AppShell>
+          </Suspense>
         </StoreDataProvider>
       </body>
     </html>

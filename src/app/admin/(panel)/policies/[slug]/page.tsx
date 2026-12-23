@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { PolicyForm } from "@/components/admin/ContentForms";
 import { listPolicies } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function EditPolicyPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireAdminPage();
   const { slug } = await params;
   const policies = await listPolicies();
   const policy = policies.find((item) => String(item._id) === slug);

@@ -13,11 +13,10 @@ import type { CategoryId } from "@/types";
 
 type Filter = "all" | CategoryId;
 
-const filters: Filter[] = ["all", ...(Object.keys(categoryLabel) as CategoryId[])];
-
 export default function FeaturedProducts() {
   const { products, categoryLabel, site } = useStoreData();
   const [filter, setFilter] = useState<Filter>("all");
+  const filters: Filter[] = ["all", ...(Object.keys(categoryLabel) as CategoryId[])];
 
   const visible = filter === "all" ? products.slice(0, 8) : products.filter((p) => p.category === filter);
 

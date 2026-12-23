@@ -1,10 +1,12 @@
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { SettingsForm } from "@/components/admin/Editors";
 import { getSettingsAdmin } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function SettingsPage() {
+  await requireAdminPage();
   const settings = await getSettingsAdmin();
   return (
     <>

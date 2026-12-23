@@ -170,10 +170,14 @@ const adminSessionSchema = new Schema(
 );
 adminSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-export type ProductDoc = InferSchemaType<typeof productSchema>;
-
-function model<T>(name: string, schema: Schema) {
-  return (mongoose.models[name] as mongoose.Model<T> | undefined) ?? mongoose.model<T>(name, schema);
+// Each model takes its document type straight from its schema. Passing the schema itself through
+// mongoose.model's generics runs the type checker out of memory, hence the loose argument.
+function model<S extends Schema>(name: string, schema: S) {
+  type Doc = InferSchemaType<S>;
+  return (
+    (mongoose.models[name] as mongoose.Model<Doc> | undefined) ??
+    (mongoose.model(name, schema as Schema) as unknown as mongoose.Model<Doc>)
+  );
 }
 
 export const ProductModel = model("Product", productSchema);

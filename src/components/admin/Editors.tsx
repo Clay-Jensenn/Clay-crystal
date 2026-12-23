@@ -14,6 +14,7 @@ export function CollectionForm({ id, initial }: { id: string; initial: { name: s
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
+    setSaved(false);
     try {
       await adminSend(`/api/admin/collections/${id}`, "PATCH", value);
       setSaved(true);
@@ -46,6 +47,7 @@ export function SettingsForm({ initial }: { initial: { announcements: string[]; 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
+    setSaved(false);
     try {
       await adminSend("/api/admin/settings", "PUT", { ...value, announcements: value.announcements.map((line) => line.trim()).filter(Boolean) });
       setSaved(true);
@@ -79,6 +81,8 @@ export function OrderForm({ id, status, internalNote }: { id: string; status: Or
   const [saved, setSaved] = useState(false);
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    setSaved(false);
     try {
       await adminSend(`/api/admin/orders/${id}`, "PATCH", value);
       setSaved(true);

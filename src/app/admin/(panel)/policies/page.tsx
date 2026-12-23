@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { listPolicies } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function PoliciesPage() {
+  await requireAdminPage();
   const policies = await listPolicies();
   return (
     <>

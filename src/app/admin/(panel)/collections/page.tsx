@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminShell";
 import { listAdminCollections } from "@/services/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const instant = false;
 
 export default async function CollectionsAdminPage() {
+  await requireAdminPage();
   const collections = await listAdminCollections();
   return (
     <>
